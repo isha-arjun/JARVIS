@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://project-aether-eosin.vercel.app/sitemap.xml
