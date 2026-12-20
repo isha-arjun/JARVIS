@@ -1,6 +1,6 @@
 import { randomBytes, createHash } from "node:crypto";
 import { requireUser } from "../../_lib/auth";
-import { signOAuthState } from "../../_lib/gmail";
+import { signOAuthState, GMAIL_REDIRECT_URI, GMAIL_SCOPE } from "../../_lib/gmail";
 
 export default async function handler(req: any, res: any) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed." });
@@ -19,9 +19,9 @@ export default async function handler(req: any, res: any) {
 
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.searchParams.set("client_id", clientId);
-  url.searchParams.set("redirect_uri", "https://jarvis-isha.vercel.app/api/connections/gmail/callback");
+  url.searchParams.set("redirect_uri", GMAIL_REDIRECT_URI);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("scope", "openid email https://www.googleapis.com/auth/gmail.readonly");
+  url.searchParams.set("scope", `openid email ${GMAIL_SCOPE}`);
   url.searchParams.set("access_type", "offline");
   url.searchParams.set("prompt", "consent");
   url.searchParams.set("include_granted_scopes", "true");
