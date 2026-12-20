@@ -1,4 +1,3 @@
-import { requireUser } from "../../_lib/auth";
 import { encryptToken, GMAIL_REDIRECT_URI, verifyOAuthState } from "../../_lib/gmail";
 import { getSql } from "../../_lib/db";
 
@@ -14,10 +13,9 @@ export default async function handler(req: any, res: any) {
   const cookieHeader = String(req.headers.cookie || "");
   const tokenCookie = cookieHeader.split(";").map((part: string) => part.trim()).find((part: string) => part.startsWith("jarvis_gmail_oauth="));
   const signedState = tokenCookie?.slice("jarvis_gmail_oauth=".length) || "";
-  const user = await requireUser(req);
   const stateSecret = process.env.OAUTH_STATE_SECRET;
   const verified = state && stateSecret ? verifyOAuthState(signedState, state, stateSecret) : null;
-  if (!code || !state || !verified || !user || verified.userId !== user.id) {
+  if (!code || !state || !verified) {
     clearStateCookie(res);
     return res.redirect(302, "/?connections=gmail-error");
   }
@@ -52,7 +50,7 @@ export default async function handler(req: any, res: any) {
       INSERT INTO public.user_connections
         (user_id, provider, provider_account_id, email, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, scopes, connected_at, updated_at)
       VALUES
-        (${user.id}::uuid, 'google_gmail', ${profile.sub}, ${profile.email},
+        (${verified.userId}::uuid, 'google_gmail', ${profile.sub}, ${profile.email},
          ${encrypted.ciphertext}, ${encrypted.iv}, ${encrypted.tag},
          ${(tokens.scope || "").split(" ").filter(Boolean)}, now(), now())
       ON CONFLICT (user_id, provider)
