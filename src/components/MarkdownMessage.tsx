@@ -9,9 +9,9 @@ export default function MarkdownMessage({ content }: Props) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          a: ({ ...props }) => <a {...props} target="_blank" rel="noreferrer noopener" />,
-          pre: ({ ...props }) => <pre {...props} />,
-          code: ({ className, children, ...props }) => (
+          a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noreferrer noopener" />,
+          pre: ({ node: _node, ...props }) => <pre {...props} />,
+          code: ({ node: _node, className, children, ...props }) => (
             <code className={className} {...props}>{children}</code>
           )
         }}
