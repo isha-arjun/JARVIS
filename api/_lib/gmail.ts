@@ -64,9 +64,9 @@ export function safeMessage(message: any) {
   return {
     id: String(message.id || ""),
     threadId: String(message.threadId || ""),
-    subject: getHeader(message.payload?.headers, "Subject"),
-    from: getHeader(message.payload?.headers, "From"),
-    date: getHeader(message.payload?.headers, "Date"),
+    subject: getHeader(message.payload?.headers, "Subject").slice(0, 200),
+    from: getHeader(message.payload?.headers, "From").slice(0, 200),
+    date: getHeader(message.payload?.headers, "Date").slice(0, 80),
     snippet: String(message.snippet || "").slice(0, 500),
     unread: Array.isArray(message.labelIds) && message.labelIds.includes("UNREAD")
   };
