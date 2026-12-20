@@ -16,7 +16,7 @@ A web command center and early desktop companion for voice-led reasoning and sim
 
 ## Important boundaries
 
-Simulation results are illustrative models built from stated assumptions — not predictions or guarantees. JARVIS does not connect external accounts, launch ad campaigns, spend money, or execute actions in other apps; anything external needs explicit human review.
+Simulation results are illustrative models built from stated assumptions — not predictions or guarantees. JARVIS does not send messages, spend money, launch campaigns, or perform write actions in other apps. Gmail is a read-only connection and is only queried when the user explicitly asks.
 
 The website cannot listen for a wake word globally or while closed. The desktop shell supports a global keyboard shortcut; local wake-word detection and a secure tool/action layer are planned follow-on components.
 
@@ -67,6 +67,6 @@ Register this exact authorized redirect URI in the Google OAuth web client:
 
 `https://jarvis-isha.vercel.app/api/connections/gmail/callback`
 
-Enable the Gmail API and configure the OAuth consent screen. Gmail read-only is a restricted scope; a public release may require Google's OAuth verification and security review. Keep the app in testing while validating with a dedicated test account, and do not request broader Gmail permissions.
+Enable the Gmail API and configure the OAuth consent screen. Gmail read-only is a restricted scope; a public release may require Google's OAuth verification and security review. Keep the app in testing while validating with a dedicated test account, and do not request broader Gmail permissions. In Google's Testing publishing status, test-user authorizations and offline refresh tokens expire after seven days.
 
-Apply `db/migrations/001_user_connections.sql` to the JARVIS Neon database before using the connection routes.
+The migration in `db/migrations/001_user_connections.sql` has already been applied to the current JARVIS Neon database; apply it to any fresh environment before using the connection routes.
