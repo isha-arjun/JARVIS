@@ -1,18 +1,39 @@
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
+let cachedJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
+let cachedJwksUrl = "";
+
+function getJwks() {
+  const authUrl = process.env.NEON_AUTH_BASE_URL;
+  if (!authUrl) throw new Error("NEON_AUTH_BASE_URL is not configured.");
+  const jwksUrl = process.env.NEON_AUTH_JWKS_URL || `${authUrl.replace(/\/$/, "")}/.well-known/jwks.json`;
+  if (!cachedJwks || cachedJwksUrl !== jwksUrl) {
+    cachedJwks = createRemoteJWKSet(new URL(jwksUrl));
+    cachedJwksUrl = jwksUrl;
+  }
+  return cachedJwks;
+}
+
 type ApiRequest = { headers: Record<string, string | string[] | undefined> };
 
 export async function requireUser(req: ApiRequest): Promise<{ id: string; email?: string } | null> {
-  const authUrl = process.env.NEON_AUTH_BASE_URL || process.env.VITE_NEON_AUTH_URL;
-  const cookieHeader = req.headers.cookie;
-  const cookie = Array.isArray(cookieHeader) ? cookieHeader.join("; ") : cookieHeader;
-  if (!authUrl || !cookie) return null;
+  const header = req.headers.authorization;
+  const authorization = Array.isArray(header) ? header[0] : header;
+  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const authUrl = process.env.NEON_AUTH_BASE_URL;
+  if (!token || !authUrl) return null;
 
-  const response = await fetch(`${authUrl.replace(/\/$/, "")}/get-session`, {
-    method: "GET",
-    headers: { cookie, accept: "application/json" },
-    cache: "no-store"
-  });
-  if (!response.ok) return null;
-  const payload = await response.json() as { user?: { id?: string; email?: string }; session?: unknown } | null;
-  if (!payload?.user?.id || !/^[0-9a-f-]{36}$/i.test(payload.user.id)) return null;
-  return { id: payload.user.id, email: payload.user.email };
+  try {
+    const origin = new URL(authUrl).origin;
+    const { payload } = await jwtVerify(token, getJwks(), {
+      algorithms: ["EdDSA"],
+      issuer: origin,
+      audience: origin
+    });
+    const id = payload.sub;
+    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) || payload.role !== "authenticated" || payload.banned === true) return null;
+    return { id, email: typeof payload.email === "string" ? payload.email : undefined };
+  } catch {
+    return null;
+  }
 }
