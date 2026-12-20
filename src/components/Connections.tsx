@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Mail, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
+import "./connections.css";
 
 type GmailMessage = { id: string; threadId: string; subject: string; from: string; date: string; snippet: string; unread: boolean };
 type Status = { connected: boolean; email: string | null; connectedAt: string | null };
