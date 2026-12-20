@@ -58,7 +58,7 @@ export default function Connections() {
 
   useEffect(() => {
     if (status.connected) void loadMessages();
-  }, [status.connected, loadMessages]);
+  }, [status.connected]);
 
   async function disconnect() {
     if (!window.confirm("Disconnect Gmail from JARVIS? This removes the stored connection token.")) return;
