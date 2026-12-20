@@ -7,7 +7,7 @@ A web command center and early desktop companion for voice-led reasoning and sim
 ## What it does
 
 - Natural-language command entry, with browser speech input and British English speech output using available system voices.
-- **AI chat + simulation planning** via a serverless API route (`api/chat.ts`) backed by Groq (`openai/gpt-oss-20b`). JARVIS either answers, asks one clarifying question, or returns a simulation model spec — it does not execute external actions.
+- **AI chat + simulation planning** via a serverless API route (`api/chat.ts`) backed primarily by Groq (`openai/gpt-oss-20b`), with OpenRouter as an automatic fallback if Groq is unavailable or cannot produce a valid response. JARVIS either answers, asks one clarifying question, or returns a simulation model spec — it does not execute external actions.
 - **Voice transcription** via `api/transcribe.ts` (Deepgram Nova-3), with rate limiting on both API routes.
 - **Monte Carlo simulation engine** (`src/engine/universal.ts`): variables with fixed / uniform / normal / triangular / bernoulli distributions and a safe arithmetic formula parser (no arbitrary code execution), run locally in the browser for 1,000–100,000 trials, with percentile, probability-positive, and sensitivity results.
 - Eight first-pass simulation templates: advertising, business, growth, pricing, project delivery, conversion funnels, risk, and abstract population dynamics — plus a custom model lab for defining your own variables and formula.
@@ -33,7 +33,7 @@ npm run dev
 
 The chat and transcription features call the `/api/chat` and `/api/transcribe` serverless routes, which need these environment variables in the deployment (e.g. Vercel project settings) and will not work under plain `vite dev` alone:
 
-- `GROQ_API_KEY` — for `/api/chat`
+- `GROQ_API_KEY` — primary provider for `/api/chat` (optional if OpenRouter is configured)\n- `OPENROUTER_API_KEY` — fallback provider for `/api/chat`; optional `OPENROUTER_MODEL` overrides the default `openai/gpt-oss-20b` model
 - `DEEPGRAM_API_KEY` — for `/api/transcribe`
 
 Without them, the UI still loads and the built-in simulation templates run locally.
