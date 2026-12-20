@@ -3,6 +3,7 @@ import { Mail, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
 import "./connections.css";
 import { authClient } from "../auth-client";
 import { askGroqBrain } from "../engine/groqBrain";
+import MarkdownMessage from "./MarkdownMessage";
 
 async function authHeaders(): Promise<Record<string, string>> {
   if (!authClient) throw new Error("JARVIS authentication is not configured.");
@@ -138,7 +139,7 @@ export default function Connections() {
             ) : <p className="empty">No matching messages found.</p>}
             <div className="gmail-ai-consent">Only when you click Summarize, the visible sender, subject, date, and short message previews are sent to JARVIS's Groq-backed AI service. Full email bodies and attachments are not retrieved.</div>
             <button className="secondary-button" onClick={summarizeMessages} disabled={summarizing || !messages.length}><Search size={15}/> {summarizing ? "Summarizing…" : "Summarize visible emails with JARVIS"}</button>
-            {summary && <div className="gmail-summary"><b>JARVIS summary</b><p>{summary}</p></div>}
+            {summary && <div className="gmail-summary"><b>JARVIS summary</b><MarkdownMessage content={summary}/></div>}
             <button className="secondary-button disconnect-button" onClick={disconnect}><Unplug size={15}/> Disconnect Gmail</button>
           </>
         ) : (
