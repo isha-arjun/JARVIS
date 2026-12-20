@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Mail, RefreshCw, Search, ShieldCheck, Unplug } from "lucide-react";
 import "./connections.css";
+import { authClient } from "../auth-client";
+
+async function authHeaders(): Promise<Record<string, string>> {
+  if (!authClient) throw new Error("JARVIS authentication is not configured.");
+  const { data, error } = await authClient.getSession();
+  if (error) throw new Error("Your JARVIS session could not be verified. Sign in again.");
+  const token = data?.session?.token;
+  if (!token) throw new Error("Your JARVIS session has expired. Sign in again.");
+  return { Authorization: `Bearer ${token}` };
+}
 
 type GmailMessage = { id: string; threadId: string; subject: string; from: string; date: string; snippet: string; unread: boolean };
 type Status = { connected: boolean; email: string | null; connectedAt: string | null };
@@ -15,7 +25,7 @@ export default function Connections() {
 
   const loadStatus = useCallback(async () => {
     try {
-      const response = await fetch("/api/connections/gmail/status", { credentials: "include", cache: "no-store" });
+      const response = await fetch("/api/connections/gmail/status", { headers: await authHeaders(), cache: "no-store" });
       if (response.status === 401) throw new Error("Sign in to JARVIS to manage connections.");
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not load Gmail status.");
@@ -32,7 +42,7 @@ export default function Connections() {
       const params = new URLSearchParams();
       if (query.trim()) params.set("q", query.trim());
       const response = await fetch("/api/connections/gmail/messages?" + params.toString(), {
-        credentials: "include", cache: "no-store"
+        headers: await authHeaders(), cache: "no-store"
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not load Gmail messages.");
@@ -63,7 +73,7 @@ export default function Connections() {
   async function disconnect() {
     if (!window.confirm("Disconnect Gmail from JARVIS? This removes the stored connection token.")) return;
     setError("");
-    const response = await fetch("/api/connections/gmail/disconnect", { method: "POST", credentials: "include" });
+    const response = await fetch("/api/connections/gmail/disconnect", { method: "POST", headers: await authHeaders() });
     const data = await response.json();
     if (!response.ok) {
       setError(data.error || "Could not disconnect Gmail.");
@@ -107,7 +117,7 @@ export default function Connections() {
         ) : (
           <div className="connection-empty">
             <p>Connect one Gmail account. JARVIS will only request the Gmail read-only permission.</p>
-            <button className="send-button" onClick={() => { window.location.href = "/api/connections/gmail/start"; }}><Mail size={15}/> Connect Gmail</button>
+            <button className="send-button" onClick={connectGmail}><Mail size={15}/> Connect Gmail</button>
             <small>Google OAuth credentials must be configured by the app owner before this can be used.</small>
           </div>
         )}
