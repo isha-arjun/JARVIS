@@ -1,6 +1,6 @@
 # JARVIS — Personal Intelligence
 
-**Live:** https://project-aether-eosin.vercel.app
+**Live:** https://jarvis-isha.vercel.app
 
 A web command center and early desktop companion for voice-led reasoning and simulation: “Think out loud. Ask questions. Run simulations.”
 
@@ -49,3 +49,24 @@ The desktop companion includes an optional local Ollama bridge for a no-API-key 
 ## Status
 
 Working deployed prototype (web) with an early desktop shell. Wake-word listening, robust offline speech, and any action-taking tool layer are not built yet.
+
+
+## Gmail connection (read-only)
+
+The Gmail integration uses Google's OAuth 2.0 web-server flow and requests only `gmail.readonly` plus OpenID email identity. Refresh tokens are encrypted with AES-256-GCM before they are stored in Neon. The browser never receives provider tokens. The first version lists message metadata and snippets only; it does not send, delete, or modify email.
+
+### Required Vercel environment variables
+
+- `DATABASE_URL` — server-only Neon Postgres connection string.
+- `NEON_AUTH_BASE_URL` — Managed Better Auth URL used to validate the signed-in session.
+- `CONNECTIONS_ENCRYPTION_KEY` — base64-encoded 32-byte AES-256-GCM key.
+- `OAUTH_STATE_SECRET` — random HMAC secret for short-lived, user-bound OAuth state.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — OAuth client credentials from the app owner's Google Cloud project.
+
+Register this exact authorized redirect URI in the Google OAuth web client:
+
+`https://jarvis-isha.vercel.app/api/connections/gmail/callback`
+
+Enable the Gmail API and configure the OAuth consent screen. Gmail read-only is a restricted scope; a public release may require Google's OAuth verification and security review. Keep the app in testing while validating with a dedicated test account, and do not request broader Gmail permissions.
+
+Apply `db/migrations/001_user_connections.sql` to the JARVIS Neon database before using the connection routes.
