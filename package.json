@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "desktop": "electron desktop/main.cjs",
     "desktop:dev": "concurrently \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron desktop/main.cjs\"",
-    "dist:mac": "npm run build && electron-builder --mac dmg --x64"
+    "dist:mac": "npm run build && electron-builder --mac dmg --x64",
+    "test": "vitest run"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
@@ -18,7 +19,10 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "lucide-react": "^0.468.0",
-    "@neon/auth": "^0.8.0"
+    "@neon/auth": "^0.8.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "@neondatabase/serverless": "1.0.2"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
@@ -26,7 +30,9 @@
     "electron": "33.4.11",
     "concurrently": "^9.1.2",
     "wait-on": "^8.0.2",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "vitest": "3.2.4",
+    "@types/node": "22.13.10"
   },
   "main": "desktop/main.cjs",
   "build": {
