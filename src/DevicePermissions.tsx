@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import "./device-permissions.css";
-import { Camera, CheckCircle2, CircleHelp, MapPin, Mic, Monitor, Bell, ShieldCheck } from "lucide-react";
+import { Camera, CircleHelp, MapPin, Mic, Monitor, Bell, ShieldCheck } from "lucide-react";
 import {
+  normalizePermissionState,
   permissionDescriptor,
   requestDevicePermission,
   type DevicePermissionKind,
@@ -53,7 +54,7 @@ export default function DevicePermissions() {
       }
       try {
         const result = await navigator.permissions?.query({ name: permissionDescriptor(item.id) as PermissionName });
-        next[item.id] = result ? (result.state as DevicePermissionState) : "unknown";
+        next[item.id] = result ? normalizePermissionState(result.state) : "unknown";
       } catch {
         next[item.id] = "unknown";
       }
