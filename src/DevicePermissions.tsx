@@ -79,10 +79,11 @@ export default function DevicePermissions() {
             : kind === "microphone"
               ? "Microphone permission checked. The microphone was immediately released."
               : "Notification permission updated.");
-      await refresh();
     } catch (error) {
+      const denied = error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "PermissionDeniedError");
+      if (denied) setStates(current => ({ ...current, [kind]: "denied" }));
+      else await refresh();
       setMessage(error instanceof Error ? error.message : "The permission request could not be completed.");
-      await refresh();
     } finally {
       setBusy(null);
     }
