@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import "./device-permissions.css";
 import { Camera, CheckCircle2, CircleHelp, MapPin, Mic, Monitor, Bell, ShieldCheck } from "lucide-react";
 import {
   permissionDescriptor,
