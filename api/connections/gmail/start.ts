@@ -28,5 +28,5 @@ export default async function handler(req: any, res: any) {
   url.searchParams.set("state", state);
   url.searchParams.set("code_challenge", challenge);
   url.searchParams.set("code_challenge_method", "S256");
-  return res.redirect(302, url.toString());
+  return res.status(200).json({ url: url.toString() });
 }
