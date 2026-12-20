@@ -109,6 +109,23 @@ export default function Connections() {
     setNotice("Gmail has been disconnected.");
   }
 
+  async function connectGmail() {
+    setError("");
+    try {
+      const response = await fetch("/api/connections/gmail/start", {
+        headers: await authHeaders(),
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data.url !== "string") {
+        throw new Error(data.error || "Could not start Gmail authorization.");
+      }
+      window.location.href = data.url;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not connect Gmail.");
+    }
+  }
+
   return (
     <section className="section-page connections-page">
       <div className="eyebrow"><ShieldCheck size={13}/> ACCOUNT ACCESS / CONNECTIONS</div>
