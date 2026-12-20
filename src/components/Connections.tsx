@@ -50,7 +50,7 @@ export default function Connections() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not load Gmail messages.");
-      setMessages(data.messages || []);
+      setMessages(data.messages || []);\n      setSummary("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load Gmail messages.");
     } finally {
