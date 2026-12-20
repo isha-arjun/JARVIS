@@ -67,6 +67,6 @@ Register this exact authorized redirect URI in the Google OAuth web client:
 
 `https://jarvis-isha.vercel.app/api/connections/gmail/callback`
 
-Enable the Gmail API and configure the OAuth consent screen. Gmail read-only is a restricted scope; a public release may require Google's OAuth verification and security review. Keep the app in testing while validating with a dedicated test account, and do not request broader Gmail permissions. In Google's Testing publishing status, test-user authorizations and offline refresh tokens expire after seven days.
+Enable the Gmail API and configure the OAuth consent screen. Gmail read-only is a restricted scope. Google requires OAuth verification for public use; because this design stores restricted-scope credentials/data on the server and can transmit snippets to Groq after an explicit user action, Google's security assessment requirement applies. Keep this as a private test integration until the use case and compliance path have been reviewed. Keep the app in testing while validating with a dedicated test account, and do not request broader Gmail permissions. In Google's Testing publishing status, test-user authorizations and offline refresh tokens expire after seven days.
 
 The migration in `db/migrations/001_user_connections.sql` has already been applied to the current JARVIS Neon database; apply it to any fresh environment before using the connection routes.
