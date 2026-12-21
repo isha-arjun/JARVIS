@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { permissionDescriptor, normalizePermissionState } from "./devicePermissions";
+import { DEFAULT_WAKE_ENABLED } from "./wakeMode";
+
+describe("wake mode defaults", () => {
+  it("starts enabled by default", () => {
+    expect(DEFAULT_WAKE_ENABLED).toBe(true);
+  });
+});
 
 describe("device permission helpers", () => {
   it("maps the user-facing location permission to the browser geolocation descriptor", () => {
