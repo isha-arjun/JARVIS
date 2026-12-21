@@ -40,27 +40,32 @@ function AuthScreen() {
     try {
       if (mode === "signup") {
         const result = await client.signUp.email({ name: name.trim(), email: email.trim(), password });
-        if (result.error) throw new Error(result.error.message || "Could not create your account.");
+        if (result.error) throw result.error;
         setMode("verify");
         setNotice("A verification code has been sent to your email address.");
       } else if (mode === "signin") {
-        const result = await client.signIn.email({ email: email.trim(), password });
-        if (result.error) {
-          if (shouldPromptEmailVerification(result.error)) {
-            const verification = await client.emailOtp.sendVerificationOtp({
-              email: email.trim(),
-              type: "email-verification",
-            });
-            if (verification.error) throw new Error(verification.error.message || "Could not send a verification code.");
-            setMode("verify");
-            setNotice("Your email isn't verified yet. A verification code has been sent to your inbox.");
-            return;
-          }
-          throw new Error(result.error.message || "Could not sign in.");
+        let signInError: unknown = null;
+        try {
+          const result = await client.signIn.email({ email: email.trim(), password });
+          signInError = result.error || null;
+        } catch (err) {
+          signInError = err;
+        }
+
+        if (signInError) {
+          if (!shouldPromptEmailVerification(signInError)) throw signInError;
+          const verification = await client.emailOtp.sendVerificationOtp({
+            email: email.trim(),
+            type: "email-verification",
+          });
+          if (verification.error) throw verification.error;
+          setMode("verify");
+          setNotice("Your email isn't verified yet. A verification code has been sent to your inbox.");
+          return;
         }
       } else {
         const result = await client.emailOtp.verifyEmail({ email: email.trim(), otp: otp.trim() });
-        if (result.error) throw new Error(result.error.message || "That verification code could not be accepted.");
+        if (result.error) throw result.error;
         await client.getSession();
         window.location.reload();
       }
@@ -77,7 +82,7 @@ function AuthScreen() {
     setNotice("");
     try {
       const result = await client.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
-      if (result.error) throw new Error(result.error.message || "Could not resend the code.");
+      if (result.error) throw result.error;
       setNotice("A new verification code has been sent.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not resend the code.");
