@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Activity, ArrowRight, LoaderCircle, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import { authClient, neonAuthUrl } from "./auth-client";
 import "./auth.css";
-import { shouldPromptEmailVerification } from "./authVerification";
+import { getVerificationErrorMessage, shouldPromptEmailVerification } from "./authVerification";
 
 type Props = { children: ReactNode };
 type AuthMode = "signin" | "signup" | "verify";
@@ -70,7 +70,7 @@ function AuthScreen() {
         window.location.reload();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(mode === "verify" ? getVerificationErrorMessage(err) : err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -83,7 +83,7 @@ function AuthScreen() {
     try {
       const result = await client.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
       if (result.error) throw result.error;
-      setNotice("A new verification code has been sent.");
+      setOtp("");\n      setNotice("A new code was sent. Use the newest email; earlier codes may no longer work.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not resend the code.");
     } finally {
@@ -111,7 +111,7 @@ function AuthScreen() {
           )}
           <label>Email address<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required disabled={mode === "verify"} /></label>
           {mode === "verify" ? (
-            <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" required minLength={6} maxLength={6} /></label>
+            <p className="auth-copy">Use the newest verification email. If you request another code, enter that new code instead of an earlier one.</p>\n          <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" required minLength={6} maxLength={6} /></label>
           ) : (
             <label>Password<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required minLength={8} /></label>
           )}
@@ -123,7 +123,7 @@ function AuthScreen() {
           </button>
         </form>
         {mode === "verify" ? (
-          <div className="auth-switch"><button type="button" onClick={resendCode} disabled={busy}>Resend code</button><span>·</span><button type="button" onClick={() => { setMode("signup"); setOtp(""); setError(""); setNotice(""); }}>Back</button></div>
+          <div className="auth-switch"><button type="button" onClick={resendCode} disabled={busy}>Resend code</button><span>·</span><button type="button" onClick={() => { setMode("signin"); setOtp(""); setError(""); setNotice(""); }}>Back to sign in</button></div>
         ) : (
           <div className="auth-switch">
             {mode === "signin" ? "New to JARVIS?" : "Already have an account?"}
