@@ -10,7 +10,12 @@ describe("email verification sign-in handling", () => {
     expect(shouldPromptEmailVerification({ status: 403, message: "Email not verified" })).toBe(true);
   });
 
-  it("does not treat invalid credentials or unrelated errors as verification requests", () => {
+  it("recognizes a provider error code", () => {
+    expect(shouldPromptEmailVerification({ code: "EMAIL_NOT_VERIFIED" })).toBe(true);
+  });
+
+  it("does not treat unrelated 403, invalid credentials, or network errors as verification requests", () => {
+    expect(shouldPromptEmailVerification({ status: 403, message: "Forbidden" })).toBe(false);
     expect(shouldPromptEmailVerification({ status: 401, message: "Invalid credentials" })).toBe(false);
     expect(shouldPromptEmailVerification({ status: 500, message: "Server error" })).toBe(false);
     expect(shouldPromptEmailVerification(new Error("Network error"))).toBe(false);
