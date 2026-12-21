@@ -28,3 +28,29 @@ export function getVerificationErrorMessage(error: unknown): string {
   }
   return message || "Something went wrong. Please try again.";
 }
+
+
+const PENDING_VERIFICATION_KEY = "jarvis.pendingVerification";
+
+type VerificationStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+export function readPendingVerification(storage: VerificationStorage): { email: string } | null {
+  try {
+    const raw = storage.getItem(PENDING_VERIFICATION_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !("email" in parsed)
+      || typeof parsed.email !== "string" || !parsed.email.trim()) return null;
+    return { email: parsed.email };
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingVerification(storage: VerificationStorage, email: string): void {
+  storage.setItem(PENDING_VERIFICATION_KEY, JSON.stringify({ email: email.trim() }));
+}
+
+export function clearPendingVerification(storage: VerificationStorage): void {
+  storage.removeItem(PENDING_VERIFICATION_KEY);
+}
