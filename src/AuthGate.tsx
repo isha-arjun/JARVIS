@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Activity, ArrowRight, LoaderCircle, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import { authClient, neonAuthUrl } from "./auth-client";
 import "./auth.css";
+import { shouldPromptEmailVerification } from "./authVerification";
 
 type Props = { children: ReactNode };
 type AuthMode = "signin" | "signup" | "verify";
@@ -44,7 +45,19 @@ function AuthScreen() {
         setNotice("A verification code has been sent to your email address.");
       } else if (mode === "signin") {
         const result = await client.signIn.email({ email: email.trim(), password });
-        if (result.error) throw new Error(result.error.message || "Could not sign in.");
+        if (result.error) {
+          if (shouldPromptEmailVerification(result.error)) {
+            const verification = await client.emailOtp.sendVerificationOtp({
+              email: email.trim(),
+              type: "email-verification",
+            });
+            if (verification.error) throw new Error(verification.error.message || "Could not send a verification code.");
+            setMode("verify");
+            setNotice("Your email isn't verified yet. A verification code has been sent to your inbox.");
+            return;
+          }
+          throw new Error(result.error.message || "Could not sign in.");
+        }
       } else {
         const result = await client.emailOtp.verifyEmail({ email: email.trim(), otp: otp.trim() });
         if (result.error) throw new Error(result.error.message || "That verification code could not be accepted.");
