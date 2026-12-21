@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldPromptEmailVerification } from "./authVerification";
+import { getVerificationErrorMessage, shouldPromptEmailVerification } from "./authVerification";
 
 describe("email verification sign-in handling", () => {
   it("recognizes Neon Auth's documented 403 sign-in response", () => {
@@ -19,5 +19,16 @@ describe("email verification sign-in handling", () => {
     expect(shouldPromptEmailVerification({ status: 500, message: "Server error" })).toBe(false);
     expect(shouldPromptEmailVerification(new Error("Network error"))).toBe(false);
     expect(shouldPromptEmailVerification(null)).toBe(false);
+  });
+});
+
+
+describe("verification code error guidance", () => {
+  it("explains that only the newest code can be used after an invalid OTP", () => {
+    expect(getVerificationErrorMessage(new Error("Invalid OTP"))).toContain("newest email");
+  });
+
+  it("preserves useful messages for unrelated verification errors", () => {
+    expect(getVerificationErrorMessage(new Error("Service unavailable"))).toBe("Service unavailable");
   });
 });
