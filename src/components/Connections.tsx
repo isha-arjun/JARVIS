@@ -4,6 +4,7 @@ import "./connections.css";
 import { authClient } from "../auth-client";
 import { askGroqBrain } from "../engine/groqBrain";
 import MarkdownMessage from "./MarkdownMessage";
+import Weather from "./Weather";
 
 async function authHeaders(): Promise<Record<string, string>> {
   if (!authClient) throw new Error("JARVIS authentication is not configured.");
@@ -132,6 +133,7 @@ export default function Connections() {
       <div className="eyebrow"><ShieldCheck size={13}/> ACCOUNT ACCESS / CONNECTIONS</div>
       <h1>Your connected tools.</h1>
       <p className="muted">Connect services to give JARVIS useful context. Each connection is scoped to your account and can be revoked here.</p>
+      <Weather />
       <article className="connection-card">
         <div className="connection-head">
           <div className="connection-icon"><Mail size={22}/></div>
