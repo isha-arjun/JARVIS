@@ -83,7 +83,8 @@ function AuthScreen() {
     try {
       const result = await client.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
       if (result.error) throw result.error;
-      setOtp("");\n      setNotice("A new code was sent. Use the newest email; earlier codes may no longer work.");
+      setOtp("");
+      setNotice("A new code was sent. Use the newest email; earlier codes may no longer work.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not resend the code.");
     } finally {
@@ -111,7 +112,8 @@ function AuthScreen() {
           )}
           <label>Email address<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required disabled={mode === "verify"} /></label>
           {mode === "verify" ? (
-            <p className="auth-copy">Use the newest verification email. If you request another code, enter that new code instead of an earlier one.</p>\n          <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" required minLength={6} maxLength={6} autoFocus /></label>
+            <p className="auth-copy">Use the newest verification email. If you request another code, enter that new code instead of an earlier one.</p>
+          <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" required minLength={6} maxLength={6} autoFocus /></label>
           ) : (
             <label>Password<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required minLength={8} /></label>
           )}
