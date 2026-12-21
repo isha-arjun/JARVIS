@@ -32,3 +32,35 @@ describe("verification code error guidance", () => {
     expect(getVerificationErrorMessage(new Error("Service unavailable"))).toBe("Service unavailable");
   });
 });
+
+import { clearPendingVerification, readPendingVerification, savePendingVerification } from "./authVerification";
+
+describe("pending verification persistence", () => {
+  function makeStorage() {
+    const values = new Map<string, string>();
+    return {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => { values.set(key, value); },
+      removeItem: (key: string) => { values.delete(key); },
+    };
+  }
+
+  it("restores the verification screen and email after leaving and returning", () => {
+    const storage = makeStorage();
+    savePendingVerification(storage, "student@example.com");
+    expect(readPendingVerification(storage)).toEqual({ email: "student@example.com" });
+  });
+
+  it("clears the pending verification after completion or backing out", () => {
+    const storage = makeStorage();
+    savePendingVerification(storage, "student@example.com");
+    clearPendingVerification(storage);
+    expect(readPendingVerification(storage)).toBeNull();
+  });
+
+  it("ignores malformed saved state", () => {
+    const storage = makeStorage();
+    storage.setItem("jarvis.pendingVerification", "not-json");
+    expect(readPendingVerification(storage)).toBeNull();
+  });
+});
