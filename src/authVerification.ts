@@ -19,3 +19,12 @@ export function shouldPromptEmailVerification(error: unknown): boolean {
     || message.includes("email is not verified")
     || message.includes("email verification required");
 }
+
+
+export function getVerificationErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (/invalid\s+(verification\s+)?otp|invalid\s+code/i.test(message)) {
+    return "That code wasn't accepted. If you requested another code, use the newest email. You can also resend a fresh code below.";
+  }
+  return message || "Something went wrong. Please try again.";
+}
