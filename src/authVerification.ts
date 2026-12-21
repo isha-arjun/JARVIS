@@ -11,7 +11,10 @@ export function shouldPromptEmailVerification(error: unknown): boolean {
   const message = typeof authError.message === "string" ? authError.message.toLowerCase() : "";
   const code = typeof authError.code === "string" ? authError.code.toLowerCase() : "";
 
-  return code === "email_not_verified"
+  // Neon Auth / Better Auth reports an unverified email during password sign-in
+  // with HTTP 403. This helper is only used for the sign-in request.
+  return authError.status === 403
+    || code === "email_not_verified"
     || message.includes("email not verified")
     || message.includes("email is not verified")
     || message.includes("email verification required");
