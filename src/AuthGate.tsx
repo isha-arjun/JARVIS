@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Activity, ArrowRight, LoaderCircle, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import { authClient, neonAuthUrl } from "./auth-client";
 import "./auth.css";
-import { shouldPromptEmailVerification } from "./authVerification";
+import { clearPendingVerification, getVerificationErrorMessage, readPendingVerification, savePendingVerification, shouldPromptEmailVerification } from "./authVerification";
 
 type Props = { children: ReactNode };
 type AuthMode = "signin" | "signup" | "verify";
@@ -21,9 +21,9 @@ function AuthSetupRequired() {
 }
 
 function AuthScreen() {
-  const [mode, setMode] = useState<AuthMode>("signin");
+  const [mode, setMode] = useState<AuthMode>(() => typeof window !== "undefined" && readPendingVerification(window.sessionStorage) ? "verify" : "signin");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => typeof window !== "undefined" ? readPendingVerification(window.sessionStorage)?.email ?? "" : "");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,6 +41,7 @@ function AuthScreen() {
       if (mode === "signup") {
         const result = await client.signUp.email({ name: name.trim(), email: email.trim(), password });
         if (result.error) throw result.error;
+        savePendingVerification(window.sessionStorage, email);
         setMode("verify");
         setNotice("A verification code has been sent to your email address.");
       } else if (mode === "signin") {
@@ -59,6 +60,7 @@ function AuthScreen() {
             type: "email-verification",
           });
           if (verification.error) throw verification.error;
+          savePendingVerification(window.sessionStorage, email);
           setMode("verify");
           setNotice("Your email isn't verified yet. A verification code has been sent to your inbox.");
           return;
@@ -66,11 +68,12 @@ function AuthScreen() {
       } else {
         const result = await client.emailOtp.verifyEmail({ email: email.trim(), otp: otp.trim() });
         if (result.error) throw result.error;
+        clearPendingVerification(window.sessionStorage);
         await client.getSession();
         window.location.reload();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(mode === "verify" ? getVerificationErrorMessage(err) : err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -83,7 +86,8 @@ function AuthScreen() {
     try {
       const result = await client.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
       if (result.error) throw result.error;
-      setNotice("A new verification code has been sent.");
+      setOtp("");
+      setNotice("A new code was sent. Use the newest email; earlier codes may no longer work.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not resend the code.");
     } finally {
@@ -111,7 +115,10 @@ function AuthScreen() {
           )}
           <label>Email address<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required disabled={mode === "verify"} /></label>
           {mode === "verify" ? (
-            <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" required minLength={6} maxLength={6} /></label>
+            <>
+              <p className="auth-copy">Use the newest verification email. If you request another code, enter that new code instead of an earlier one.</p>
+              <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" required minLength={6} maxLength={6} autoFocus /></label>
+            </>
           ) : (
             <label>Password<input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required minLength={8} /></label>
           )}
@@ -123,7 +130,7 @@ function AuthScreen() {
           </button>
         </form>
         {mode === "verify" ? (
-          <div className="auth-switch"><button type="button" onClick={resendCode} disabled={busy}>Resend code</button><span>·</span><button type="button" onClick={() => { setMode("signup"); setOtp(""); setError(""); setNotice(""); }}>Back</button></div>
+          <div className="auth-switch"><button type="button" onClick={resendCode} disabled={busy}>Resend code</button><span>·</span><button type="button" onClick={() => { clearPendingVerification(window.sessionStorage); setMode("signin"); setOtp(""); setError(""); setNotice(""); }}>Back to sign in</button></div>
         ) : (
           <div className="auth-switch">
             {mode === "signin" ? "New to JARVIS?" : "Already have an account?"}
